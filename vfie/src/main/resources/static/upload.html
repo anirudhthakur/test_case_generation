@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload and Convert</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-KyZXEJxv8Qf8Ck+K4aa6M1W+R5oFeaVrA5c5x5GpR6BsxA3nSjk9+UMyJrG6rHEw" crossorigin="anonymous">
+    <style>
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+            /* Initially hidden */
+        }
+
+        .spinner {
+            border: 8px solid #f3f3f3;
+            /* Light gray */
+            border-top: 8px solid #3498db;
+            /* Blue */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            background-color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .form-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border-radius: 0.375rem;
+            padding: 12px;
+            border: 1px solid #ccc;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            background-color: #007bff;
+            color: white;
+            font-size: 1.2em;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .status-message {
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            color: #333;
+        }
+
+        .alert {
+            margin-top: 20px;
+            display: none;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .alert-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .alert-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Upload HLIA to generate TEST CASES</h1>
+        <form id="file-upload-form" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="file" class="form-label">Choose a PPT file</label>
+                <input type="file" class="form-control" id="file" name="file" accept=".pptx" required>
+            </div>
+            <button type="submit" class="btn">Upload and Convert</button>
+        </form>
+
+        
+
+        <!-- Success/Error Alerts -->
+        <div id="success-alert" class="alert alert-success"></div><br>
+        <div id="error-alert" class="alert alert-danger"></div><br>
+
+        <!-- Input Field for Prompt Message -->
+        <div class="mb-3">
+            <label for="prompt-message" class="form-label">Enter Prompt Message</label>
+            <input type="text" class="form-control" id="prompt-message" placeholder="Type your message for Lisa">
+        </div>
+
+        <!-- Button to Fetch Response -->
+        <button id="ask-lisa-button" class="btn">Ask Lisa</button>
+
+        <!-- Display the response from Lisa -->
+        <div id="lisa-response" class="status-message"></div>
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('file-upload-form');
+        
+        const successAlert = document.getElementById('success-alert');
+        const errorAlert = document.getElementById('error-alert');
+        const promptMessageInput = document.getElementById('prompt-message');
+        const askLisaButton = document.getElementById('ask-lisa-button');
+        const lisaResponse = document.getElementById('lisa-response');
+
+        // File Upload Logic
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            loadingOverlay.style.display = 'flex';
+            fetch('/api/files/upload-and-convert', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        
+                        successAlert.textContent = data.message;
+                        successAlert.style.display = 'block';
+                        errorAlert.style.display = 'none';
+                    } else {
+                        errorAlert.textContent = 'Something went wrong. Please try again.';
+                        errorAlert.style.display = 'block';
+                        successAlert.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    errorAlert.textContent = 'Failed to upload and convert file. Please try again.';
+                    errorAlert.style.display = 'block';
+                    successAlert.style.display = 'none';
+                })
+                .finally(() => {
+                    // Hide the loading overlay
+                    loadingOverlay.style.display = 'none';
+                });
+        });
+
+        // Ask Lisa Logic
+        askLisaButton.addEventListener('click', function () {
+            const promptMessage = promptMessageInput.value.trim();
+
+            if (!promptMessage) {
+                lisaResponse.textContent = 'Please enter a prompt message.';
+                return;
+            }
+            loadingOverlay.style.display = 'flex';
+            fetch('/api/files/asklisa', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: promptMessage }) // Replace promptMessage with your input value
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        //lisaResponse.textContent = 'Response: ' + data.message;
+                        const newUrl = `/api/files/generated-test-cases`;
+                        window.location.href = newUrl;
+                    } else {
+                        lisaResponse.textContent = 'No response found.';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    lisaResponse.textContent = 'Failed to process request.';
+                })
+                .finally(() => {
+                    // Hide the loading overlay
+                    loadingOverlay.style.display = 'none';
+                });
+        });
+    </script>
+
+
+</body>
+
+</html>
+
+</html>

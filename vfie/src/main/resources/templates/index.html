@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Case Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+            /* Initially hidden */
+        }
+
+        .spinner {
+            border: 8px solid #f3f3f3;
+            /* Light gray */
+            border-top: 8px solid #3498db;
+            /* Blue */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #navbarNav {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .navbar-collapse {
+            display: block !important;
+        }
+
+        .feature-card {
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+        }
+
+        .feature-card p {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dark-mode {
+            background-color: #1a202c;
+            color: #f8f9fa;
+            /* Light gray text */
+        }
+
+        .dark-mode .navbar {
+            background-color: #2d3748 !important;
+            /* Darker navbar */
+            color: white !important;
+        }
+
+        .dark-mode .navbar a {
+            color: white !important;
+        }
+
+
+
+        .dark-mode .btn-primary {
+            background-color: #3182ce !important;
+            border-color: #3182ce !important;
+            color: white !important;
+        }
+
+        .dark-mode .btn-secondary {
+            background-color: #4a5568 !important;
+            border-color: #4a5568 !important;
+            color: white !important;
+        }
+
+        .dark-mode .form-control {
+            background-color: #2d3748 !important;
+            color: white !important;
+            border: 1px solid #4a5568;
+        }
+
+        /* Dark mode for the whole section */
+        .dark-mode #features {
+            background-color: #2d3748 !important;
+            max-width: 100%;
+            /* Dark gray */
+        }
+
+        /* Dark mode for feature cards */
+        .dark-mode .feature-card {
+            background-color: #4a5568 !important;
+            /* Slightly lighter dark gray */
+            color: white !important;
+            border: 1px solid #718096;
+            /* Subtle border */
+        }
+
+        /* Adjust text colors */
+        .dark-mode .feature-card h3 {
+            color: #e2e8f0 !important;
+            /* Light text */
+        }
+
+        .dark-mode .feature-card p {
+            color: #cbd5e0 !important;
+            /* Lighter gray */
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100" id="body">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-md p-3">
+        <div class="container">
+            <a class="navbar-brand text-xl font-bold text-blue-600" href="#">Test Case Manager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <!-- <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#upload">Upload Test Cases</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#generate">Auto-Generate</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#convert">Convert PPTX to DOCX</a></li>
+                    <li class="nav-item"><a class="btn btn-primary" href="#get-started">Get Started</a></li> -->
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-secondary" id="toggleDarkMode">Dark Mode</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="text-center py-16 bg-blue-500 text-white">
+        <h1 class="text-4xl font-bold">Effortless Test Case Management</h1>
+        <p class="mt-4 text-lg">Auto-generate, upload, and manage test cases with ease.</p>
+        <input type="file" id="docxUpload" class="form-control mx-auto mt-4 w-50" accept=".docx">
+        <button id="uploadButton" class="btn btn-success mt-2">Upload File</button>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-12 container mx-auto">
+        <h2 class="text-3xl font-bold text-center mb-6">Key Features</h2>
+        <div class="row text-center">
+            <div class="col-md-3 p-4">
+                <div class="p-6 bg-white rounded-lg shadow-md feature-card">
+                    <h3 class="text-xl font-semibold">Auto-Generate Test Cases</h3>
+                    <p class="text-gray-600">Create test cases automatically using brAIn.</p>
+                    <input type="text" id="promptInput" class="form-control mt-3 mb-3" placeholder="Enter prompt..."
+                        disabled>
+                    <button id="generateBtn" class="btn btn-primary mt-2" disabled>Generate Test Cases</button>
+                    <p id="lisaResponse" class="text-danger mt-2" style="display: none;"></p>
+
+                </div>
+            </div>
+            <div class="col-md-3 p-4">
+                <div class="p-6 bg-white rounded-lg shadow-md feature-card">
+                    <h3 class="text-xl font-semibold">Upload & Edit</h3>
+                    <p class="text-gray-600">Modify test cases by uploading Excel file.</p>
+                    <input type="file" id="uploadFile" class="form-control mt-3 mb-3" accept=".xlsx">
+                    <button class="btn btn-primary mt-3" id="editButton">Upload & Edit</button>
+                    <p id="excelResponse" class="text-danger mt-2" style="display: none;"></p>
+                </div>
+            </div>
+            <div class="col-md-3 p-4">
+                <div class="p-6 bg-white rounded-lg shadow-md feature-card">
+                    <h3 class="text-xl font-semibold">Generate Report</h3>
+                    <p class="text-gray-600">Get report in fraction of second.</p>
+                    <input type="file" id="reportExcel" class="form-control mt-3 mb-3" accept=".xlsx">
+                    <button class="btn btn-primary mt-3" id="reportButton">Upload</button>
+                    <p id="reportResponse" class="text-danger mt-2" style="display: none;"></p>
+                </div>
+            </div>
+            <div class="col-md-3 p-4">
+                <div class="p-6 bg-white rounded-lg shadow-md feature-card">
+                    <h3 class="text-xl font-semibold">Convert PPTX to DOCX</h3>
+                    <p class="text-gray-600">Easily convert PowerPoint slides into Word documents for uploading in
+                        brAIn.</p>
+                    <input type="file" id="pptxUpload" class="form-control mt-3 mb-3" accept=".pptx">
+                    <button id="convertBtn" class="btn btn-success mt-2">Convert</button>
+                    <!-- <div id="loadingSpinner" class="spinner-border text-success" role="status" style="display: none;">
+                        <span class="visually-hidden">Converting...</span>
+                    </div> -->
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-4">
+        <p>&copy; 2025 Test Case Manager. All rights reserved.</p>
+        <p class="mt-2">Developed with ❤️ by Anirudh Thakur</p>
+    </footer>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner-border text-light" role="status">
+            <span class="visually-hidden">Processing...</span>
+        </div>
+    </div>
+    <script>
+        let fileUploaded = false;
+        document.getElementById("uploadButton").addEventListener("click", function () {
+            const fileInput = document.getElementById("docxUpload");
+            const file = fileInput.files[0];
+
+            if (!file) {
+                document.getElementById("responseMessage").textContent = "Please select a valid file.";
+                return;
+            }
+            fileUploaded = true;
+            document.getElementById("generateBtn").disabled = false;
+            document.getElementById("promptInput").disabled = false;
+            console.log("Generate button enabled");
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            // Show loading spinner
+            showLoadingSpinner(true);
+
+            fetch("/api/files/upload", {
+                method: "POST",
+                body: formData,
+            })
+                .then(response => response.json())
+                .then(data => {
+                    showLoadingSpinner(false); // Hide spinner
+                    if (data.success) {
+                        showOverlay("✅ File uploaded successfully! Now you can use the Auto-Generate feature.");
+                    } else {
+                        showOverlay("Error uploading file. Try Again!");
+                    }
+                })
+                .catch(error => {
+                    showLoadingSpinner(false); // Hide spinner
+                    console.error("Error:", error);
+                    showOverlay("Error uploading file. Try Again!");
+                });
+        });
+        // document.getElementById("docxUpload").addEventListener("change", function () {
+        //     console.log("File selected:", this.files.length > 0);
+        //     if (this.files.length > 0) {
+        //         fileUploaded = true;
+        //         document.getElementById("generateBtn").disabled = false;
+        //         document.getElementById("promptInput").disabled = false;
+        //         console.log("Generate button enabled");
+        //     }
+        // });
+
+        document.getElementById("convertBtn").addEventListener("click", function () {
+            let fileInput = document.getElementById("pptxUpload");
+            if (fileInput.files.length > 0) {
+
+                fileUploaded = true;
+                document.getElementById("generateBtn").disabled = false;
+                document.getElementById("promptInput").disabled = false;
+            } else {
+                alert("Please upload a PPTX file first.");
+            }
+        });
+
+        // document.getElementById("toggleDarkMode").addEventListener("click", function () {
+        //     document.body.classList.toggle("dark-mode");
+        // });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const body = document.body;
+            const toggleDarkMode = document.getElementById("toggleDarkMode");
+
+            // Load dark mode state from localStorage
+            if (localStorage.getItem("darkMode") === "enabled") {
+                body.classList.add("dark-mode");
+                toggleDarkMode.innerText = "Light Mode";
+            }
+
+            // Toggle dark mode on button click
+            toggleDarkMode.addEventListener("click", function () {
+                body.classList.toggle("dark-mode");
+
+                if (body.classList.contains("dark-mode")) {
+                    localStorage.setItem("darkMode", "enabled");
+                    toggleDarkMode.innerText = "Light Mode";
+                } else {
+                    localStorage.setItem("darkMode", "disabled");
+                    toggleDarkMode.innerText = "Dark Mode";
+                }
+            });
+        });
+        document.getElementById("convertBtn").addEventListener("click", function () {
+            let fileInput = document.getElementById("pptxUpload");
+
+            if (fileInput.files.length === 0) {
+                alert("Please upload a PPTX file first.");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("file", fileInput.files[0]); // Attach the selected file
+
+
+            showLoadingSpinner(true);
+
+            // Send file to the backend
+            fetch("/api/files/upload-and-convert", {
+                method: "POST",
+                body: formData
+            })
+                .then(response => response.json())  // Assuming backend sends JSON response
+                .then(data => {
+                    showLoadingSpinner(false);
+                    if (data.success) {
+                        showOverlay("✅ File converted successfully! Now you can use the Auto-Generate feature.");
+                    } else {
+                        alert("❌ File conversion failed. Please try again.");
+                    }
+                })
+                .catch(error => {
+                    showLoadingSpinner(false);
+                    console.error("Error:", error);
+                    alert("❌ An error occurred while converting the file.");
+                });
+        });
+
+        document.getElementById("generateBtn").addEventListener("click", function () {
+            const promptMessage = document.getElementById("promptInput").value.trim();
+            const loadingOverlay = document.getElementById("loadingOverlay");
+            const lisaResponse = document.getElementById("lisaResponse"); // Add a response div
+
+            if (!promptMessage) {
+                lisaResponse.textContent = "Please enter a prompt message.";
+                lisaResponse.style.display = "block";
+                return;
+            }
+            lisaResponse.style.display = "none";
+            // Show the full-page loading spinner
+            loadingOverlay.style.display = "flex";
+
+            fetch("/api/files/asklisa", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: promptMessage })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        // Redirect to generated test cases page
+                        window.location.href = "/api/files/generated-test-cases";
+                    } else {
+                        lisaResponse.textContent = "No response found.";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    lisaResponse.textContent = "Failed to process request.";
+                })
+                .finally(() => {
+                    // Hide the loading overlay
+                    loadingOverlay.style.display = "none";
+                });
+        });
+
+        document.getElementById('editButton').addEventListener('click', function () {
+            const fileInput = document.getElementById('uploadFile');
+            const file = fileInput.files[0];
+            const excelResponse = document.getElementById("excelResponse"); // Add a response div
+            const loadingOverlay = document.getElementById("loadingOverlay");
+            if (!file) {
+                alert("Please select an Excel file.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            excelResponse.style.display = "none";
+            // Show the full-page loading spinner
+            loadingOverlay.style.display = "flex";
+            fetch('/api/files/edit-test-cases', {
+                method: 'POST',
+                body: formData
+            })
+                // .then(response => response.json())
+                // .then(data => {
+                //     alert(data.message);  // Show success or error message
+                // })
+                // .catch(error => console.error('Error uploading file:', error));
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        // Redirect to generated test cases page
+                        window.location.href = "/api/files/update-test-cases";
+                    } else {
+                        excelResponse.textContent = "No response found.";
+                        excelResponse.style.display = "block";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    excelResponse.textContent = "Failed to process request.";
+                    excelResponse.style.display = "block";
+                })
+                .finally(() => {
+                    // Hide the loading overlay
+                    loadingOverlay.style.display = "none";
+                });
+        });
+        document.getElementById("reportButton").addEventListener("click", function () {
+            let fileInput = document.getElementById("reportExcel");
+            let file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("file", file);
+            loadingOverlay.style.display = "flex";
+            fetch("/api/files/getReport", {
+                method: "POST",
+                body: formData
+            })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.href = "/api/files/report";  // Redirect to report page
+                    } else {
+                        return response.text().then(text => { throw new Error(text); });
+                    }
+                })
+                .catch(error => {
+                    document.getElementById("reportResponse").textContent = "Error: " + error.message;
+                    document.getElementById("reportResponse").style.display = "block";
+                })
+                .finally(() => {
+                    // Hide the loading overlay
+                    loadingOverlay.style.display = "none";
+                });
+        });
+        // Function to show or hide the loading spinner
+        function showLoadingSpinner(show) {
+            let spinnerOverlay = document.getElementById("loadingOverlay");
+            spinnerOverlay.style.display = show ? "flex" : "none";
+        }
+        // Function to show overlay message
+        function showOverlay(message) {
+            let overlay = document.createElement("div");
+            overlay.id = "conversionOverlay";
+            overlay.style.position = "fixed";
+            overlay.style.top = "0";
+            overlay.style.left = "0";
+            overlay.style.width = "100%";
+            overlay.style.height = "100%";
+            overlay.style.background = "rgba(0, 0, 0, 0.7)";
+            overlay.style.color = "white";
+            overlay.style.display = "flex";
+            overlay.style.alignItems = "center";
+            overlay.style.justifyContent = "center";
+            overlay.style.fontSize = "20px";
+            overlay.style.zIndex = "1000";
+            overlay.innerHTML = `
+        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; color: black;">
+            <p>${message}</p>
+            <button onclick="document.body.removeChild(document.getElementById('conversionOverlay'))" class="btn btn-success mt-3">OK</button>
+        </div>
+    `;
+            document.body.appendChild(overlay);
+        }
+
+    </script>
+</body>
+
+</html>

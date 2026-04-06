@@ -1,0 +1,1028 @@
+<!-- <!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Test Cases</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #3498db;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-container {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        #saveBtn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #downloadExcel {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease-in-out;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #downloadExcel:hover {
+            background-color: #0056b3;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            padding: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Generated Test Cases</h1>
+
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align: center;">Test Case No</th>
+                    <th style="text-align: center;">Requirement ID</th>
+                    <th style="text-align: center;">Test Case Name</th>
+                    <th style="text-align: center;">Description</th>
+                    <th style="text-align: center;">Steps</th>
+                    <th style="text-align: center;">Expected Result</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="testCasesBody">
+                <tr th:each="testCase : ${testCases}">
+                    <td style="text-align: center;" th:text="${testCase.testCaseNo}"></td>
+                    <td style="text-align: center;" th:text="${testCase.requirementId}"></td>
+                    <td style="text-align: center;" th:text="${testCase.testCaseName}"></td>
+                    <td style="text-align: center;" th:text="${testCase.description}"></td>
+                    <td>
+                        <ul style="list-style-type: none; padding: 0; margin: 0;">
+                            <li th:each="step : ${testCase.steps}" th:text="${step}"></li>
+                        </ul>
+                    </td>
+                    <td style="text-align: center;" th:text="${testCase.expectedResult}"></td>
+                    <td>
+                        <button class="edit-btn" onclick="editRow(this)">Edit</button>
+                        <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+                    </td>
+                </tr>
+                <tr th:if="${testCases.isEmpty()}">
+                    <td style="text-align: center;" colspan="6" class="no-data">No Test Cases Available</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <br>
+    <button onclick="addNewRow()">Add New Test Case</button>
+
+    <br>
+    <br>
+    <div class="btn-container">
+        <button id="saveBtn">Save</button>
+        <button id="downloadExcel">Download Excel</button>
+    </div>
+
+    <script>
+        window.onload = function () {
+            document.getElementById("saveBtn").addEventListener("click", saveTestCases);
+            document.getElementById("downloadExcel").addEventListener("click", downloadExcel);
+        };
+
+        let isModified = false;
+        
+       
+
+        // Mark table as modified when input is changed
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("input", () => {
+                isModified = true;
+            });
+        });
+
+        // Function to add a new test case row
+        function addNewRow() {
+            let tableBody = document.getElementById("testCasesBody");
+
+            if (!tableBody) {
+                console.error("Error: 'testCasesBody' not found!");
+                return;
+            }
+
+            let row = tableBody.insertRow();
+            for (let i = 0; i < 6; i++) {
+                let cell = row.insertCell(i);
+                let input = document.createElement("input");
+                input.type = "text";
+                cell.appendChild(input);
+            }
+            let deleteCell = row.insertCell(6);
+            deleteCell.innerHTML = '<button class="delete-btn" onclick="deleteRow(this)">Delete</button>';
+        }
+        // Function to delete a test case row
+        function deleteRow(button) {
+            let row = button.parentElement.parentElement;
+            row.remove();
+            isModified = true;
+        }
+
+        function editRow(button) {
+            let row = button.parentElement.parentElement;
+            let cells = row.querySelectorAll("td");
+            let inputs = row.querySelectorAll("input");
+
+            // If it's already in edit mode, switch back to static text
+            if (inputs.length > 0) {
+                cells.forEach((cell, index) => {
+                    let inputField = cell.querySelector("input");
+                    if (inputField) {
+                        cell.textContent = inputField.value;
+                    }
+                });
+                button.textContent = "Edit";
+            } else {
+                // Switch the row to input fields
+                cells.forEach((cell, index) => {
+                    if (index < 6) { // Only edit the first 6 columns
+                        let text = cell.textContent;
+                        cell.innerHTML = `<input type="text" value="${text}" />`;
+                    }
+                });
+                button.textContent = "Save"; // Change button to "Save"
+            }
+            isModified = true; // Mark the row as modified
+        }
+
+        // Save changes to backend
+        function saveTestCases() {
+            let table = document.getElementById("testCasesBody");
+            let testCases = [];
+
+            for (let row of table.rows) {
+                let inputs = row.getElementsByTagName("input");
+                if (inputs.length === 6) {
+                    let stepsString = inputs[4].value;
+                    let stepsArray = stepsString.split(",").map(step => step.trim()); // Convert to array
+
+                    let testCase = {
+                        testCaseNo: inputs[0].value,
+                        requirementId: inputs[1].value,
+                        testCaseName: inputs[2].value,
+                        description: inputs[3].value,
+                        steps: stepsArray,
+                        expectedResult: inputs[5].value
+                    };
+                    testCases.push(testCase);
+                }
+            }
+
+            fetch("/api/files/testcases/update", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(testCases)
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    return response.json();  // ✅ Expect JSON response
+                })
+                .then(data => {
+                    alert(data.message);  // ✅ Display JSON message
+                })
+                .catch(error => console.error("Error saving test cases:", error));
+        }
+
+
+        // Show warning if changes are not saved before download
+        document.getElementById("downloadExcel").addEventListener("click", function (event) {
+            if (isModified) {
+                event.preventDefault();
+                alert("You have unsaved changes. Please save the test cases before downloading.");
+            } else {
+                fetch("/api/files/export")
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "test_cases.xlsx";
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                    })
+                    .catch(error => console.error("Error downloading the file:", error));
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>
+ -->
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Test Cases</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #3498db;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-container {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+
+        .edit-btn {
+            margin: 5px;
+            padding: 5px;
+            font-size: 14px;
+            border-radius: 5px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #saveBtn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        #downloadExcel {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease-in-out;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #downloadExcel:hover {
+            background-color: #0056b3;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            margin: 5px;
+            padding: 5px;
+            font-size: 14px;
+            border-radius: 5px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .modal-overlay {
+            display: none;
+            /* Hidden until triggered */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        /* Modal Content - Centered & Well-Spaced */
+        .modal-content {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: left;
+            /* Align text properly */
+            width: 350px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        /* Input Fields - Properly Aligned & Consistent */
+        .modal-content label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .modal-content input {
+            width: calc(100% - 20px);
+            /* Consistent width with padding */
+            margin: 8px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #f8f9fa;
+            outline: none;
+            transition: border 0.3s ease;
+            display: block;
+            text-align: left;
+            /* Ensure cursor starts at the left */
+            direction: ltr;
+        }
+
+        .modal-content input:focus {
+            border-color: #007bff;
+            background: white;
+        }
+
+        /* Modal Buttons - Properly Spaced */
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s ease;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        #openModal,
+        #downloadExcel,
+        #saveBtn,
+        #addNewTC {
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hover Effect */
+        #openModal:hover,
+        #downloadExcel:hover,
+        #saveBtn:hover,
+        #addNewTC:hover {
+            transform: scale(1.05);
+            box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Click Effect */
+        #openModal:active,
+        #downloadExcel:active,
+        #saveBtn:active,
+        #addNewTC:active {
+            transform: scale(0.98);
+        }
+
+        /* Individual Button Colors */
+        #openModal {
+            background-color: #007bff;
+            /* Blue */
+        }
+
+        #openModal:hover {
+            background-color: #0056b3;
+            /* Darker Blue */
+        }
+
+        #downloadExcel {
+            background-color: #007bff;
+            /* Teal */
+        }
+
+        #downloadExcel:hover {
+            background-color: #0056b3;
+            /* Darker Teal */
+        }
+
+        #saveBtn {
+
+            /* Yellow */
+
+            background-color: #28a745;
+            /* Better contrast */
+        }
+
+        #saveBtn:hover {
+
+            background-color: #218838;
+            /* Darker Yellow */
+        }
+
+        #addNewTC {
+            background-color: #ffc107;
+            /* Yellow */
+            color: black;
+            /* Green */
+        }
+
+        #addNewTC:hover {
+            background-color: #e0a800;
+            /* Darker Green */
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Generated Test Cases</h1>
+    <div id="channelData"
+        th:data-channels="${(testCases != null and not testCases.isEmpty()) ? #strings.listJoin(testCases[0].channels.keySet(), ',') : ''}"
+        style="display: none;"></div>
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align: center;">Test Case No</th>
+                <th style="text-align: center;">Requirement ID</th>
+                <th style="text-align: center;">Test Case Name</th>
+                <th style="text-align: center;">Description</th>
+                <th style="text-align: center;">Steps</th>
+                <th style="text-align: center;">Expected Result</th>
+                <th style="text-align: center;">Channels</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="testCasesBody">
+            <tr th:each="testCase : ${testCases}">
+                <td style="text-align: center;" th:text="${testCase.testCaseNo}"></td>
+                <td style="text-align: center;" th:text="${testCase.requirementId}"></td>
+                <td style="text-align: center;" th:text="${testCase.testCaseName}"></td>
+                <td style="text-align: center;" th:text="${testCase.description}"></td>
+                <td>
+                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                        <li th:each="step : ${testCase.steps}" th:text="${step}"></li>
+                    </ul>
+                </td>
+                <!--<td style="text-align: center;" th:text="${testCase.expectedResult}"></td>-->
+                <td>
+                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                        <li th:each="result : ${testCase.expectedResult}" th:text="${result}"></li>
+                    </ul>
+                </td>
+                <td>
+                    <div class="d-flex flex-wrap align-items-center gap-3 checkbox-group">
+                        <th:block th:each="channel : ${testCase.channels}">
+                            <div class="d-flex align-items-center">
+                                <input type="checkbox" class="form-check-input me-1 channel-checkbox disabled"
+                                    th:name="|channels[${channel.key}]|" th:value="true" th:checked="${channel.value}"
+                                    disabled />
+                                <label class="form-check-label mb-0" th:text="${channel.key}"></label>
+                            </div>
+                        </th:block>
+                    </div>
+                </td>
+                <td>
+                    <button class="edit-btn" onclick="editRow(this)">Edit</button>
+                    <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+                </td>
+            </tr>
+            <tr th:if="${testCases == null or testCases.isEmpty()}">
+                <td style="text-align: center; font-weight: bold; color: red;" colspan="8">
+                    No Test Cases Available
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+    <br>
+    <button id="addNewTC" onclick="addNewRow()">Add New Test Case</button>
+    <div id="channelData" th:data-channels="${availableChannels}" style="display: none;"></div>
+    <br>
+    <br>
+    <div id="downloadModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Enter Details</h3>
+
+            <label for="designer">Designer:</label>
+            <input type="text" id="designer" required>
+
+            <label for="subject">Subject:</label>
+            <input type="text" id="subject" required>
+            <label for="subject">ITR Name:</label>
+            <input type="text" id="itrNameInput" required>
+
+            <div class="modal-buttons">
+                <button id="submitDownload" class="btn btn-success">Submit</button>
+                <button id="closeModal" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div class="btn-container">
+        <button id="saveBtn">Save All</button>
+        <button id="downloadExcel">Download Excel</button>
+        <button id="openModal" class="btn btn-primary">Download Test Case in QC Format</button>
+    </div>
+
+    <script>
+        window.onload = function () {
+            document.getElementById("saveBtn").addEventListener("click", saveTestCases);
+            document.getElementById("downloadExcel").addEventListener("click", downloadExcel);
+        };
+
+        let isModified = false;
+        document.addEventListener("DOMContentLoaded", function () {
+            const modal = document.getElementById("downloadModal");
+            const openModalBtn = document.getElementById("openModal");
+            const closeModalBtn = document.getElementById("closeModal");
+
+            // Ensure modal is hidden on page load
+            modal.style.display = "none";
+
+            openModalBtn.addEventListener("click", function () {
+                modal.style.display = "flex";
+            });
+
+            closeModalBtn.addEventListener("click", function () {
+                modal.style.display = "none";
+            });
+
+            // Hide modal if user clicks outside of the modal content
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) {
+                    modal.style.display = "none";
+                }
+            });
+        });
+
+
+        // Mark table as modified when input is changed
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("input", () => {
+                isModified = true;
+            });
+        });
+
+        // Function to add a new test case row
+        // function addNewRow() {
+        //     let tableBody = document.getElementById("testCasesBody");
+
+        //     if (!tableBody) {
+        //         console.error("Error: 'testCasesBody' not found!");
+        //         return;
+        //     }
+
+        //     let row = tableBody.insertRow();
+
+        //     for (let i = 0; i < 6; i++) {
+        //         let cell = row.insertCell(i);
+        //         cell.style.textAlign = "center"; // Ensure alignment
+        //         let textarea = document.createElement("textarea");
+        //         textarea.rows = 3;
+        //         textarea.style.width = "100%";
+        //         textarea.style.border = "none";
+        //         textarea.style.padding = "12px 15px";
+        //         textarea.style.textAlign = "center";
+        //         cell.appendChild(textarea);
+        //     }
+
+
+        //     let actionCell = row.insertCell(7);
+        //     actionCell.style.textAlign = "center";
+        //     actionCell.innerHTML = `
+        //     <button class="edit-btn" onclick="editRow(this)">Save</button>
+        //     <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+        // `;
+
+        //     // Automatically switch to edit mode
+        //     let cells = row.querySelectorAll("td");
+        //     cells.forEach((cell, index) => {
+        //         if (index < 6) {
+        //             let text = cell.textContent;
+        //             cell.innerHTML = `<textarea rows="3" style="width: 100%">${text}</textarea>`;
+        //         }
+        //     });
+
+        //     isModified = true; // Mark row as modified
+        // }
+        function addNewRow() {
+            let tableBody = document.getElementById("testCasesBody");
+            let row = tableBody.insertRow();
+
+            // Create textareas for the first six columns
+            for (let i = 0; i < 6; i++) {
+                let cell = row.insertCell(i);
+                cell.style.textAlign = "center";
+                let textarea = document.createElement("textarea");
+                textarea.rows = 2;
+                textarea.style.width = "100%";
+                textarea.style.border = "none";
+                textarea.style.padding = "5px";
+                textarea.style.textAlign = "center";
+                cell.appendChild(textarea);
+            }
+
+            // Create a cell for the Channel checkboxes
+            let channelCell = row.insertCell(6);
+            channelCell.classList.add("d-flex", "flex-wrap", "align-items-center", "gap-3");
+
+            // Fetch channels from the first test case stored in the hidden div
+            let channelData = document.getElementById("channelData").getAttribute("data-channels");
+            let channels = channelData ? channelData.split(",") : [];
+
+            // Dynamically create checkboxes for each channel
+            channels.forEach(channel => {
+                let wrapper = document.createElement("div");
+                wrapper.classList.add("d-flex", "align-items-center", "checkbox-group");
+
+                let checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.classList.add("form-check-input", "me-1", "channel-checkbox", "checkbox");
+                checkbox.name = `channels[${channel}]`;
+                checkbox.value = "true";
+                checkbox.disabled = false; // Initially disabled
+
+                let label = document.createElement("label");
+                label.classList.add("form-check-label", "mb-0");
+                label.textContent = channel;
+
+                wrapper.appendChild(checkbox);
+                wrapper.appendChild(label);
+                channelCell.appendChild(wrapper);
+            });
+
+            // Create Action Buttons (Edit & Delete)
+            let actionCell = row.insertCell(7);
+            actionCell.style.textAlign = "center";
+            actionCell.innerHTML = `
+        <button class="edit-btn" onclick="editRow(this)">Save</button>
+        <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+    `;
+            let cells = row.querySelectorAll("td");
+            cells.forEach((cell, index) => {
+                if (index < 6) {
+                    let text = cell.textContent;
+                    cell.innerHTML = `<textarea rows="3" style="width: 100%">${text}</textarea>`;
+                }
+            });
+            isModified = true; // Mark row as modified
+        }
+        // function convertRowToStaticText(row) {
+        //     let cells = row.querySelectorAll("td");
+        //     cells.forEach((cell, index) => {
+        //         let textarea = cell.querySelector("textarea");
+        //         if (textarea) {
+        //             cell.textContent = textarea.value;
+        //             cell.style.padding = "12px 15px"; // Match existing padding
+        //             cell.style.textAlign = "center";  // Match alignment
+        //         }
+        //     });
+        // }
+        function convertRowToStaticText(row) {
+            let cells = row.querySelectorAll("td");
+            cells.forEach((cell, index) => {
+                let textarea = cell.querySelector("textarea");
+                if (textarea) {
+                    // For the steps column (index 4), handle line breaks properly
+                    if (index === 4) {
+                        let stepsValue = textarea.value.trim();  // Trim any extra spaces
+                        // Convert \n back to <li> items and make sure it's left-aligned
+                        let stepsList = stepsValue
+                            .split("\n")    // Split by newline
+                            .map(step => `<li style="text-align: left;">${step.trim()}</li>`)  // Create list items
+                            .join("");  // Join the list items into one string
+
+                        cell.innerHTML = `<ul style="list-style-type: none; padding: 0; margin: 0; text-align: left;">${stepsList}</ul>`;
+                    } else {
+                        cell.textContent = textarea.value.trim();  // Trim spaces from other columns
+                    }
+                    //cell.style.padding = "12px 15px"; // Match existing padding
+                    cell.style.textAlign = "center";  // Match alignment for other columns
+                }
+            });
+        }
+
+
+        function editRow(button) {
+            let row = button.parentElement.parentElement;
+            let cells = row.querySelectorAll("td");
+
+            if (button.textContent === "Edit") {
+                row.querySelectorAll(".channel-checkbox").forEach(cb => cb.removeAttribute("disabled"));
+                cells.forEach((cell, index) => {
+                    if (index === 4 && index === 5) { // Only modify the steps column (index 4)
+                        // Get all <li> elements and extract their text content
+                        let listItems = cell.querySelectorAll("li");
+                        let stepsText = Array.from(listItems).map(li => li.textContent.trim()).join("\n"); // Join steps with newline
+
+                        // Set the steps in a textarea
+                        cell.innerHTML = `<textarea rows="5" style="width: 100%">${stepsText}</textarea>`;
+                    } else if (index < 6) {  // For other columns (not steps)
+                        let text = cell.textContent;
+                        cell.innerHTML = `<textarea style="width: 100%">${text}</textarea>`;
+                    }
+                });
+                button.textContent = "Save"; // Change button text to Save
+            } else {
+                convertRowToStaticText(row);  // Save changes and convert back to static text
+                row.querySelectorAll(".channel-checkbox").forEach(cb => cb.setAttribute("disabled", "true"));
+                button.textContent = "Edit";  // Change button text back to Edit
+            }
+            isModified = true;  // Flag to track modification
+        }
+        // // Function to delete a test case row
+        function deleteRow(button) {
+            let row = button.parentElement.parentElement;
+            row.remove();
+            isModified = true;
+        }
+
+
+        // Save changes to backend
+        function saveTestCases() {
+            let table = document.getElementById("testCasesBody");
+            let testCases = [];
+
+            for (let row of table.rows) {
+                let inputs = row.getElementsByTagName("textarea");
+                console.log("Row inputs found:", inputs.length);
+                let cells = row.getElementsByTagName("td");
+                console.log("Row inputs found:", cells.length);
+
+                let stepsString = cells[4].innerText;
+                let stepsArray = stepsString.split("\n").map(step => step.trim());
+                let resultsString = cells[5].innerText;
+                let resultArray = resultsString.split("\n").map(result => result.trim());
+
+                let testCase = {
+                    testCaseNo: cells[0].innerText.trim(),
+                    requirementId: cells[1].innerText.trim(),
+                    testCaseName: cells[2].innerText.trim(),
+                    description: cells[3].innerText.trim(),
+                    steps: stepsArray,
+                    expectedResult: resultArray,
+                    channels: {}
+                };
+                let checkboxes = row.querySelectorAll("input[type='checkbox']");
+                checkboxes.forEach(checkbox => {
+                    let channelName = checkbox.name.replace("channels[", "").replace("]", ""); // Extract channel name
+                    testCase.channels[channelName] = checkbox.checked;  // ✅ Store true/false
+                });
+
+                testCases.push(testCase);
+
+            }
+            console.log("Test cases to be sent:", JSON.stringify(testCases, null, 2));
+            fetch("/api/files/testcases/update", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(testCases)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);  // ✅ Display JSON message
+                    isModified = false;
+                })
+                .catch(error => console.error("Error saving test cases:", error));
+        }
+
+
+        // Show warning if changes are not saved before download
+        document.getElementById("downloadExcel").addEventListener("click", function (event) {
+            if (isModified) {
+                event.preventDefault();
+                alert("You have unsaved changes. Please save the test cases before downloading.");
+            } else {
+                fetch("/api/files/export")
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "test_cases.xlsx";
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                    })
+                    .catch(error => console.error("Error downloading the file:", error));
+            }
+        });
+
+
+        document.getElementById("openModal").addEventListener("click", function () {
+            document.getElementById("downloadModal").style.display = "flex";
+        });
+
+        document.getElementById("closeModal").addEventListener("click", function () {
+            document.getElementById("downloadModal").style.display = "none";
+        });
+        document.getElementById("submitDownload").addEventListener("click", function () {
+            let designer = document.getElementById("designer").value.trim();
+            let subject = document.getElementById("subject").value.trim();
+            let itrNameInput = document.getElementById("itrNameInput").value.trim();
+
+            if (designer === "" || subject === "") {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            // Send request using fetch and force download
+            fetch(`/api/files/export/qc?designer=${encodeURIComponent(designer)}&subject=${encodeURIComponent(subject)}&itrName=${encodeURIComponent(itrNameInput)}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Failed to download the file.");
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    let link = document.createElement("a");
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = "qc_test_cases.xlsx";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                })
+                .catch(error => console.error("Error downloading file:", error));
+
+            // Close modal after submitting
+            document.getElementById("downloadModal").style.display = "none";
+        });
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Five Section Layout</title>
+    <style>
+        body {
+            display: flex;
+            height: 250vh;
+            align-items: flex-start;
+            background-color: #f5f5f5;
+            padding: 20px;
+            overflow-x: hidden;
+            /* Prevent horizontal scrolling */
+            justify-content: center;
+        }
+
+        .container {
+            min-height: 200vh;
+            width: 75%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+
+        .section {
+            display: flex;
+
+
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+
+        .section-1 {
+            display: flex;
+            flex-direction: column;
+            height: 10vh;
+        }
+
+        .sub-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            border: 1px solid black;
+            font-weight: bold;
+
+        }
+
+        .sub-section:first-child {
+            height: 50%;
+            background: #3d1978;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .sub-section:first-child img {
+            height: 80%;
+        }
+
+        .sub-section:first-child .text {
+
+            font-weight: bold;
+            color: white;
+        }
+
+        .sub-section:nth-child(2) {
+            height: 25%;
+            background: white;
+            color: black;
+            font-size: 15px;
+        }
+
+        .sub-section:nth-child(3) {
+            height: 25%;
+            background: white;
+            color: black;
+            font-size: 15px;
+
+        }
+
+        .section-2 {
+            display: flex;
+            height: 40vh;
+            background: white;
+            border: 1px solid black;
+        }
+
+        .vertical-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid black;
+            height: 100%;
+            position: relative;
+            align-items: center;
+        }
+
+        .horizontal-section {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid black;
+            font-size: 15px;
+            position: relative;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            background: green;
+            color: white;
+            padding: 2px 10px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .red-header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            background: red;
+            color: white;
+            padding: 2px 10px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .section-3 .heading,
+        .section-4 .heading,
+        .section-5 .heading {
+            height: 4vh;
+            width: 100%;
+            background: #3d1978;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            /* position: relative; */
+            top: 0;
+        }
+
+        .section:nth-child(5) {
+            height: 70vh;
+            border: 1px solid black;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-3 {
+            display: flex;
+            flex-direction: column;
+            height: 50vh;
+            border: 1px solid black;
+            align-items: center;
+        }
+
+        .section-4 {
+            display: flex;
+            flex-direction: column;
+            height: 50vh;
+
+        }
+
+        .defect-container {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        .defect-section {
+            flex: 1;
+            border: 1px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .open-defect-container {
+            flex: 1;
+            /* Takes up the remaining space in .section-5 */
+            width: 100%;
+            border: 1px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        .defect-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+        }
+
+        .defect-table thead {
+            background-color: rgb(86, 82, 82);
+            /* Light gray header */
+            font-weight: bold;
+        }
+
+        .defect-table th,
+        .defect-table td {
+            border: 1px solid black;
+
+            padding-top: 1px;
+            padding-bottom: 1px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .defect-table td {
+            color: black;
+        }
+
+        .defect-table tbody {
+            display: block;
+            overflow-y: auto;
+
+            /* Makes tbody take all available space */
+        }
+
+        .defect-table thead,
+        .defect-table tbody tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            /* Ensures proper column alignment */
+        }
+
+        .download-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .download-btn {
+            margin: 5px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background: #3d1978;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .download-btn:hover {
+            background: #2a0f55;
+        }
+
+        .statusPie {
+            width: 75% !important;
+            height: 95% !important;
+        }
+
+        .barChart {
+            width: 80% !important;
+            height: 90% !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="report-container">
+        <div class="section section-1">
+            <div class="sub-section">
+                <img src="image1.png" alt="Left Image">
+                <div class="text">ABC | XYZ | Date</div>
+                <img src="image2.png" alt="Right Image">
+            </div>
+            <div class="sub-section">Overall Execution Status Summary: x% , y% blocked , z% NA, w% in progress</div>
+            <div class="sub-section">RAG Status : Amber</div>
+        </div>
+        <div class="section section-2">
+            <div class="vertical-section">
+                <div class="horizontal-section">
+                    <div class="header">Heading 1</div>
+                    Content 1
+                </div>
+                <div class="horizontal-section">
+                    <div class="header">Heading 2</div>
+                    Content 2
+                </div>
+            </div>
+            <div class="vertical-section"> <canvas class="statusPie" id="statusPieChart"></canvas>
+            </div>
+            <div class="vertical-section">
+                <div class="red-header">Heading 3</div>
+                <div class="content">Content 4</div>
+            </div>
+        </div>
+        <div class="section section-3">
+            <div class="heading">Scenario Status
+
+            </div>
+            <canvas class="barChart" id="channelBarChart"></canvas>
+        </div>
+        <div class="section section-4">
+            <div class="heading">Defects</div>
+            <div class="defect-container">
+                <div class="defect-section">Defect 1</div>
+                <div class="defect-section">Defect 2</div>
+                <div class="defect-section">Defect 3</div>
+            </div>
+        </div>
+        <div class="section section-5">
+            <div class="heading">Open Defect Details</div>
+            <div class="open-defect-container">
+                <!-- Add your content here -->
+                <table class="defect-table">
+                    <thead>
+                        <tr>
+                            <th>Defect ID</th>
+                            <th>Detected On Date</th>
+                            <th>Status</th>
+                            <th>Severity</th>
+                            <th>Application</th>
+                            <th>Summary</th>
+                            <th>Latest Update</th>
+                            <th>Deployment Critical</th>
+                            <th>Scenarios Blocked</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Iterate over defects dynamically -->
+                        <tr th:each="defect : ${defects}">
+                            <td th:text="${defect.defectId}"></td>
+                            <td th:text="${defect.detectedOnDate}"></td>
+                            <td th:text="${defect.status}"></td>
+                            <td th:text="${defect.severity}"></td>
+                            <td th:text="${defect.application}"></td>
+                            <td th:text="${defect.summary}"></td>
+                            <td th:text="${defect.latestUpdate}"></td>
+                            <td th:text="${defect.deploymentCritical}"></td>
+                            <td th:text="${defect.scenariosBlocked}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="download-buttons">
+        <button onclick="downloadAsImage()" class="download-btn">Download as Image</button>
+        <button onclick="downloadAsPDF()" class="download-btn">Download as PDF</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+    <script>
+        function downloadAsImage() {
+            const reportContainer = document.getElementById("report-container");
+
+            html2canvas(reportContainer, { scale: 2 }).then(canvas => {
+                let image = canvas.toDataURL("image/png"); // Convert to PNG format
+
+                let link = document.createElement("a");
+                link.href = image;
+                link.download = "Report.png";
+                link.click();
+            });
+        }
+
+        function downloadAsPDF() {
+            const reportContainer = document.getElementById("report-container");
+
+            html2canvas(reportContainer, { scale: 2 }).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                let pdf = new jsPDF("p", "mm", "a4"); // Portrait mode, millimeters, A4 size
+
+                let imgData = canvas.toDataURL("image/png");
+                let imgWidth = 210; // A4 width in mm
+                let imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
+
+                pdf.addImage(imgData, "PNG", 0, 10, imgWidth, imgHeight);
+                pdf.save("Report.pdf");
+            });
+        }
+
+
+
+    </script>
+
+    <script th:inline="javascript">
+        let statusData = /*[[${reportData.statusCounts}]]*/ {} || {};
+        console.log("Status Data in Frontend:", statusData);
+
+        let labels = Object.keys(statusData);
+        let data = Object.values(statusData);
+        let totalCount = data.reduce((sum, value) => sum + value, 0);
+        // Fixed color mapping for specific statuses
+        let fixedColors = {
+            "Passed": "#4CAF50",    // Green
+            "Failed": "#FF0000",    // Red
+            "In Progress": "#FFCE56", // Yellow
+            "Blocked": "#FF9800",   // Orange
+            "N/A": "#9E9E9E"        // Gray
+        };
+
+        // List of alternative colors for other statuses (excluding fixed ones)
+        let availableColors = ["#36A2EB", "#8E44AD", "#F39C12", "#E74C3C", "#2ECC71", "#1ABC9C"];
+
+        // Assign colors
+        let backgroundColors = labels.map(label => {
+            if (fixedColors[label]) {
+                return fixedColors[label]; // Use fixed color
+            } else {
+                return availableColors.shift() || "#CCCCCC"; // Use available color or fallback
+            }
+        });
+
+        // Initialize Chart
+        let ctx = document.getElementById("statusPieChart").getContext("2d");
+        new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: backgroundColors
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (tooltipItem) {
+                                let value = tooltipItem.raw;
+                                let percentage = ((value / totalCount) * 100).toFixed(2);
+                                return `${tooltipItem.label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    },
+                }
+            }
+
+        });
+        let channelWiseStatus = /*[[${reportData.channelWiseStatusCounts}]]*/ {} || {};
+        console.log("Channel-wise Status:", channelWiseStatus);
+
+        let channelLabels = Object.keys(channelWiseStatus); // e.g. ["CRM", "ABC", "PTC"]
+        let allStatuses = new Set();
+
+        // Extract all possible statuses
+        channelLabels.forEach(channel => {
+            Object.keys(channelWiseStatus[channel]).forEach(status => allStatuses.add(status));
+        });
+
+        let statusLabels = Array.from(allStatuses); // e.g. ["Passed", "Failed", "Blocked", etc.]
+
+        let datasets = statusLabels.map(status => {
+            return {
+                label: status,
+                backgroundColor: fixedColors[status] || "#36A2EB", // Use predefined color or fallback
+                data: channelLabels.map(channel => channelWiseStatus[channel][status] || 0)
+            };
+        });
+
+        let barCtx = document.getElementById("channelBarChart").getContext("2d"); // ✅ Renamed from ctx to barCtx
+        new Chart(barCtx, {
+            type: "bar",
+            data: {
+                labels: channelLabels, // Channel names
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    title: { display: true, text: "Scenario Status per Channel" },
+
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true }
+                }, elements: {
+                    bar: {
+                        maxBarThickness: 10,  // Set a fixed width for bars (adjust as needed)
+                        categoryPercentage: 0.8,  // Space between bars (0.0 - 1.0)
+                        barPercentage: 0.8  // Individual bar width inside a group (0.0 - 1.0)
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+
+</html>
